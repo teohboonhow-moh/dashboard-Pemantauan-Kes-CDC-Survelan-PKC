@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Pipeline CDC &amp; Senarai Wabak — PKD Cheras 2026</title>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --dark: #0f172a;
+    --teal: #0f766e;
+    --teal-soft: #ccfbf1;
+    --accent: #0284c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --amber-soft: #fef3c7;
+    --amber-text: #92400e;
+    --border: #cbd5e1;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: #1e293b; padding: 16px; }
+  .wrap { max-width: 1460px; margin: 0 auto; }
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+    color: #fff; padding: 18px 22px; border-radius: 14px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    margin-bottom: 16px; box-shadow: 0 4px 12px rgba(15,23,42,0.12);
+  }
+  .topbar h1 { font-size: 1.32rem; font-weight: 700; }
+  .topbar p { font-size: 0.82rem; color: #ccfbf1; margin-top: 3px; }
+  .toggle-box {
+    display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.14);
+    padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px; margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi .lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .kpi .val { font-size: 1.9rem; font-weight: 800; color: var(--dark); margin: 4px 0; }
+  .kpi .sub { font-size: 0.76rem; color: var(--muted); }
+  .kpi.red .val { color: var(--danger); }
+  .filter-bar {
+    background: var(--card); border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .filter-bar select, .filter-bar input {
+    padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem;
+  }
+  .filter-bar input { flex: 1; min-width: 240px; }
+  .section-card {
+    background: var(--card); border: 1px solid #cbd5e1; border-radius: 12px;
+    overflow: hidden; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .sec-head {
+    background: var(--teal); color: #fff; padding: 12px 16px; font-weight: 700;
+    font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .sec-head.red { background: #991b1b; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #f1f5f9; }
+  th {
+    background: #d1fae5; color: #064e3b; font-size: 0.72rem; font-weight: 800;
+    text-transform: uppercase; text-align: center;
+  }
+  th.left, td.left { text-align: left; }
+  td.num { text-align: center; font-weight: 600; }
+  tr.su-row td {
+    background: #0f172a; color: #fff; font-weight: 700; font-size: 0.8rem; padding: 8px 12px;
+  }
+  tr.data-row:hover td { background: #f8fafc; }
+  .pill-prio {
+    display: inline-block; background: var(--amber-soft); color: var(--amber-text);
+    font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; margin-left: 6px;
+  }
+  .dot-red {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 22px; padding: 0 7px; border-radius: 999px;
+    background: #dc2626; color: #fff; font-weight: 800; font-size: 0.74rem;
+  }
+  .badge-aktif {
+    display: inline-block; padding: 3px 9px; border-radius: 999px;
+    background: #dbeafe; color: #1d4ed8; font-size: 0.72rem; font-weight: 700;
+  }
+  .badge-tamat {
+    display: inline-block; padding: 3px 9px; border-radius: 999px;
+    background: #dcfce7; color: #15803d; font-size: 0.72rem; font-weight: 700;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 9px 16px; border: 1px solid var(--border); background: #fff;
+    border-radius: 8px; font-weight: 700; font-size: 0.84rem; cursor: pointer; color: var(--muted);
+  }
+  .tab-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>PEMANTAUAN PIPELINE KES PENYAKIT BERJANGKIT &amp; SENARAI WABAK — PKD CHERAS 2026</h1>
+      <p>Data dikemas kini sehingga 22 Disember 2026 (ME 1 – ME 51) | 10,862 rekod notifikasi &amp; 112 rekod wabak</p>
+    </div>
+    <label class="toggle-box">
+      <input type="checkbox" id="privacyToggle" onchange="renderWabak()">
+      Lindungi Nama Pegawai / Lokasi Terperinci
+    </label>
+  </div>
+
+  <!-- 4 Kad KPI -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="lbl">Jumlah Notifikasi (2026)</div>
+      <div class="val">10,862</div>
+      <div class="sub">ME 1 – ME 51 (Semua Sub-Unit)</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Daftar Kes vs Abai (2026)</div>
+      <div class="val">2,642</div>
+      <div class="sub">Abai: 5,675 &bull; BAT: 68 &bull; Daftar Notif: 2,477</div>
+    </div>
+    <div class="kpi red">
+      <div class="lbl">Daftar Kes &gt;72 Jam (Merah)</div>
+      <div class="val">790</div>
+      <div class="sub">Perbezaan Tkh Daftar &minus; Tkh Input &gt; 72 jam</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Wabak &amp; POA Laporan (2026)</div>
+      <div class="val">112</div>
+      <div class="sub">Aktif: 1 &bull; Laporan &le;30h: 97.1% (102/105)</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showSection('pipeline', this)">Pipeline Mengikut Sub-Unit</button>
+    <button class="tab-btn" onclick="showSection('wabak', this)">Senarai Wabak &amp; Pemantauan &le;30 Hari (112)</button>
+  </div>
+
+  <!-- SECTION 1: PIPELINE -->
+  <div id="sec-pipeline" class="section-card">
+    <div class="sec-head">
+      <span>PEMANTAUAN PIPELINE KES PENYAKIT BERJANGKIT MENGIKUT SUB-UNIT (KUMULATIF TAHUN 2026)</span>
+      <select id="suSelect" onchange="renderPipeline()" style="padding:5px 10px;border-radius:6px;border:none;font-weight:600;">
+        <option value="ALL">SEMUA SUB-UNIT</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="left">PENYAKIT / SUB-UNIT</th>
+            <th>JUMLAH<br>NOTIFIKASI</th>
+            <th>BELUM AMBIL<br>TINDAKAN</th>
+            <th>DAFTAR<br>NOTIFIKASI</th>
+            <th>DAFTAR<br>KES</th>
+            <th>KES<br>ABAI</th>
+            <th>PINDAH<br>KELUAR</th>
+            <th>&gt;72 JAM<br>(MERAH)</th>
+          </tr>
+        </thead>
+        <tbody id="pipelineBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 2: WABAK -->
+  <div id="sec-wabak" class="section-card" style="display:none;">
+    <div class="sec-head red">
+      <span>PEMANTAUAN KELEWATAN LAPORAN AKHIR WABAK &amp; SENARAI WABAK 2026 (KRITERIA: &le;30 HARI DARI TARIKH TAMAT)</span>
+      <span id="wabakCount" style="font-size:0.8rem;font-weight:600;"></span>
+    </div>
+    <div class="filter-bar" style="border:none;border-bottom:1px solid #e2e8f0;border-radius:0;margin:0;">
+      <select id="wabakStatus" onchange="renderWabak()">
+        <option value="ALL">Semua Wabak (112)</option>
+        <option value="AKTIF">Wabak Aktif Sahaja</option>
+        <option value="TAMAT">Tamat Sahaja</option>
+      </select>
+      <input type="text" id="wabakSearch" placeholder="Cari penyakit, lokaliti, no. rujukan, atau pegawai penyiasat..." oninput="renderWabak()">
+    </div>
+    <div class="table-wrap" style="max-height:560px;overflow-y:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>BIL</th>
+            <th>ME</th>
+            <th>PENYAKIT</th>
+            <th class="left">LOKALITI / INSTITUSI KEJADIAN</th>
+            <th>ONSET<br>TERAKHIR</th>
+            <th>TARIKH<br>TAMAT WABAK</th>
+            <th>LAST HANTAR<br>LAPORAN (30H)</th>
+            <th>STATUS</th>
+            <th>BIL<br>KES</th>
+            <th class="left">PEGAWAI PENYIASAT</th>
+          </tr>
+        </thead>
+        <tbody id="wabakBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const PIPELINE = [{"subunit": "VPD", "total": 269, "rows": [{"diag": "VIRAL HEPATITIS", "priority": false, "jumlah": 174, "bat": 5, "dn": 5, "dk": 128, "abai": 36, "pindah": 0, "over72": 64}, {"diag": "MEASLES", "priority": true, "jumlah": 69, "bat": 0, "dn": 40, "dk": 0, "abai": 29, "pindah": 0, "over72": 0}, {"diag": "PERTUSSIS", "priority": true, "jumlah": 18, "bat": 0, "dn": 0, "dk": 6, "abai": 12, "pindah": 0, "over72": 5}, {"diag": "DIPHTERIA", "priority": true, "jumlah": 6, "bat": 0, "dn": 2, "dk": 1, "abai": 3, "pindah": 0, "over72": 1}, {"diag": "POLIOMYELITIS", "priority": true, "jumlah": 2, "bat": 0, "dn": 0, "dk": 0, "abai": 2, "pindah": 0, "over72": 0}]}, {"subunit": "FWBD", "total": 598, "rows": [{"diag": "FOOD POISONING", "priority": false, "jumlah": 489, "bat": 0, "dn": 3, "dk": 319, "abai": 167, "pindah": 0, "over72": 1}, {"diag": "DYSENTRY", "priority": false, "jumlah": 78, "bat": 0, "dn": 5, "dk": 6, "abai": 67, "pindah": 0, "over72": 6}, {"diag": "TYPHOID/PARATYPHOID", "priority": true, "jumlah": 31, "bat": 0, "dn": 0, "dk": 1, "abai": 30, "pindah": 0, "over72": 1}]}, {"subunit": "HFMD & ZOONOSIS", "total": 2151, "rows": [{"diag": "HFMD", "priority": false, "jumlah": 1120, "bat": 16, "dn": 1, "dk": 707, "abai": 396, "pindah": 0, "over72": 16}, {"diag": "COVID-19", "priority": false, "jumlah": 868, "bat": 1, "dn": 1, "dk": 823, "abai": 43, "pindah": 0, "over72": 117}, {"diag": "LEPTOSPIROSIS", "priority": false, "jumlah": 130, "bat": 2, "dn": 0, "dk": 30, "abai": 98, "pindah": 0, "over72": 9}, {"diag": "MONKEYPOX", "priority": true, "jumlah": 17, "bat": 0, "dn": 0, "dk": 9, "abai": 8, "pindah": 0, "over72": 4}, {"diag": "RABIES", "priority": true, "jumlah": 14, "bat": 1, "dn": 0, "dk": 0, "abai": 13, "pindah": 0, "over72": 0}, {"diag": "PLAGUE", "priority": true, "jumlah": 1, "bat": 0, "dn": 0, "dk": 0, "abai": 1, "pindah": 0, "over72": 0}, {"diag": "TYPHUS", "priority": false, "jumlah": 1, "bat": 0, "dn": 0, "dk": 0, "abai": 1, "pindah": 0, "over72": 0}]}, {"subunit": "SURVELAN", "total": 212, "rows": [{"diag": "AVIAN INFLUENZA", "priority": false, "jumlah": 178, "bat": 0, "dn": 0, "dk": 0, "abai": 178, "pindah": 0, "over72": 0}, {"diag": "MERS-COV", "priority": true, "jumlah": 31, "bat": 0, "dn": 0, "dk": 0, "abai": 31, "pindah": 0, "over72": 0}, {"diag": "VIRAL ENCEPHALITIS", "priority": false, "jumlah": 3, "bat": 0, "dn": 0, "dk": 0, "abai": 3, "pindah": 0, "over72": 0}]}, {"subunit": "TIBI & KUSTA", "total": 667, "rows": [{"diag": "TUBERCULOSIS", "priority": false, "jumlah": 665, "bat": 5, "dn": 13, "dk": 360, "abai": 287, "pindah": 0, "over72": 355}, {"diag": "LEPROSY", "priority": false, "jumlah": 2, "bat": 0, "dn": 0, "dk": 1, "abai": 1, "pindah": 0, "over72": 1}]}, {"subunit": "HIV / STI", "total": 535, "rows": [{"diag": "HIV/AIDS", "priority": false, "jumlah": 202, "bat": 0, "dn": 101, "dk": 0, "abai": 101, "pindah": 0, "over72": 0}, {"diag": "SYPHILIS", "priority": false, "jumlah": 183, "bat": 7, "dn": 6, "dk": 119, "abai": 51, "pindah": 0, "over72": 112}, {"diag": "GONORRHOEA", "priority": false, "jumlah": 150, "bat": 4, "dn": 0, "dk": 123, "abai": 23, "pindah": 0, "over72": 95}]}, {"subunit": "VEKTOR", "total": 6430, "rows": [{"diag": "DENGUE/DHF", "priority": false, "jumlah": 6413, "bat": 27, "dn": 2300, "dk": 0, "abai": 4086, "pindah": 0, "over72": 0}, {"diag": "MALARIA", "priority": false, "jumlah": 9, "bat": 0, "dn": 0, "dk": 6, "abai": 3, "pindah": 0, "over72": 2}, {"diag": "CHIKUNGUNYA", "priority": false, "jumlah": 8, "bat": 0, "dn": 0, "dk": 3, "abai": 5, "pindah": 0, "over72": 1}]}];
+const WABAK = [{"bil": 1, "rujukan": "PKC/SURVELAN/AGE/01/2026", "me": "ME02", "penyakit": "AGE", "lokasi": "TSUN JIN HIGH SCHOOL,6 JALAN LOKE YEW PUDU 55200 KUALA KUMPUR", "onset": "22/01/2026", "tamat": "26/01/2026", "due30": "24/02/2026", "baki": -301, "aktif": false, "status_raw": "TAMAT", "bil_kes": 209, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 2, "rujukan": "PKC/SURVELAN/ILI/01/2026", "me": "ME05", "penyakit": "ILI", "lokasi": "RUMAH KANAK-KANAK TENGKU BUDRIAH, BATU 4, JALAN CHERAS, 56000, KUALA LUMPUR", "onset": "03/02/2026", "tamat": "02/12/2026", "due30": "13/03/2026", "baki": -284, "aktif": false, "status_raw": "TAMAT", "bil_kes": 27, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 3, "rujukan": "PKC/CDC/COVID-19/01/2026", "me": "ME05", "penyakit": "COVID19", "lokasi": "TINGKATAN 4 MA'WA SMA MAIWP BANDAR SRI PERMAISURI", "onset": "29/01/2026", "tamat": "02/07/2026", "due30": "08/03/2026", "baki": -289, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 4, "rujukan": "PKC/SURVELAN/INFLUENZA/01/2026", "me": "ME04", "penyakit": "INFLUENZA B", "lokasi": "TABIKA PERPADUAN PANGSAPURI SRI PENARA FASA II-A JLN PERMAISURI 1 56000 CHERAS KUALA LUMPUR", "onset": "25/01/2026", "tamat": "02/04/2026", "due30": "05/03/2026", "baki": -292, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 5, "rujukan": "PKC/CDC/SCABIES/01/2026", "me": "ME03", "penyakit": "SCABIES", "lokasi": "BLOK A-04-02, KUARTERS INTEGRASI CHERAS JALAN YAACOB LATIFF.", "onset": "15/01/2026", "tamat": "18/03/2026", "due30": "16/04/2026", "baki": -250, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 AZIZAH BINTI BERTIAK"}, {"bil": 6, "rujukan": "PKC/CDC/HFMD/01/2026", "me": "ME01", "penyakit": "HFMD", "lokasi": "BLOK B-06-09 PANGSAPURI CEMARA JALAN SRI PERMAISURI 3 BANDAR SRI PERMAISURI 56000 KUALA LUMPUR", "onset": "03/01/2026", "tamat": "15/01/2026", "due30": "13/02/2026", "baki": -312, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 JAMALLUDIN BIN OMAR"}, {"bil": 7, "rujukan": "PKC/CDC/MEASLES/01/2026", "me": "ME05", "penyakit": "MEASLES", "lokasi": "D-4-2 PANGSAPURI KOS RENDAH BANDAR TASIK SELATAN, KUALA LUMPUR.", "onset": "03/02/2026", "tamat": "16/03/2026", "due30": "14/04/2026", "baki": -252, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 8, "rujukan": "PKC/CDC/COVID-19/02/2026", "me": "ME06", "penyakit": "COVID19", "lokasi": "BLOK C-3-2 KUARTERS REHABILITASI CHERAS JALAN YAACOB LATIF 56000 KUALA LUMPUR", "onset": "08/02/2026", "tamat": "03/07/2026", "due30": "05/04/2026", "baki": -261, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 9, "rujukan": "PKC/SURVELAN/ILI/02/2026 (EPISOD 2)", "me": "ME06", "penyakit": "ILI", "lokasi": "RUMAH KANAK-KANAK TENGKU BUDRIAH, BATU 4, JALAN CHERAS, 56000, KUALA LUMPUR", "onset": "09/02/2026", "tamat": "18/02/2026", "due30": "19/03/2026", "baki": -278, "aktif": false, "status_raw": "TAMAT", "bil_kes": 11, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 10, "rujukan": "PKC/SURVELAN/AGE/02/2026", "me": "ME06", "penyakit": "AGE", "lokasi": "RUMAH KANAK-KANAK TENGKU BUDRIAH, BATU 4, JALAN CHERAS, 56000, KUALA LUMPUR", "onset": "12/02/2026", "tamat": "16/02/2026", "due30": "17/03/2026", "baki": -280, "aktif": false, "status_raw": "TAMAT", "bil_kes": 11, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 11, "rujukan": "PKC/CDC/COVID-19/03/2026", "me": "ME06", "penyakit": "COVID19", "lokasi": "3-1-9 SERI MAS CONDOMINIUM JALAN 4/89A BATU 3 1/2 JALAN CHERAS 56000 KUALA LUMPUR", "onset": "12/02/2026", "tamat": "03/11/2026", "due30": "09/04/2026", "baki": -257, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 12, "rujukan": "PKC/CDC/ENTEROVIRUS/01/2026", "me": "ME07", "penyakit": "ENTEROVIRUS", "lokasi": "RUMAH KANAK-KANAK TENGKU BUDRIAH, BATU 4, JALAN CHERAS, 56000, KUALA LUMPUR", "onset": "16/02/2026", "tamat": "25/02/2026", "due30": "26/03/2026", "baki": -271, "aktif": false, "status_raw": "TAMAT", "bil_kes": 13, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 13, "rujukan": "PKC/CDC/HFMD/02/2026", "me": "ME07", "penyakit": "HFMD", "lokasi": "L26-09 RESIDENSI PR1MA JALAN JUBILEE OFF JALAN LOKE YEW 55200 KUALA LUMPUR", "onset": "16/02/2026", "tamat": "25/02/2026", "due30": "26/03/2026", "baki": -271, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 14, "rujukan": "PKC/CDC/COVID-19/04/2026", "me": "ME08", "penyakit": "COVID19", "lokasi": "NO.17 LORONG MAKMUR 1 BANDAR TUN RAZAK, 56000 KUALA LUMPUR", "onset": "22/02/2026", "tamat": "21/03/2026", "due30": "19/04/2026", "baki": -247, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 15, "rujukan": "PKC/CDC/COVID-19/05/2026", "me": "ME08", "penyakit": "COVID19", "lokasi": "BLOK C-8-4, KUARTERS HOSPITAL REHABILITASI CHERAS TAMAN MIDAH 56000 KUALA LUMPUR", "onset": "23/02/2026", "tamat": "22/03/2026", "due30": "20/04/2026", "baki": -246, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 16, "rujukan": "PKC/CDC/CHICKENPOX/01/2026", "me": "ME08", "penyakit": "CHICKENPOX", "lokasi": "WAD 1K (PSIKIATRI LELAKI) HOSPITAL CANSELOR TUANKU MUHRIZ (HUKM) JALAN YAACOB LATIF KUALA LUMPUR, BANDAR TUN RAZAK, 56000 CHERAS", "onset": "24/02/2026", "tamat": "04/07/2026", "due30": "06/05/2026", "baki": -230, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 TEOH BOON HOW"}, {"bil": 17, "rujukan": "PKC/CDC/KRM/01/2026 (EPISOD 1)", "me": "ME08", "penyakit": "KERACUNAN MAKANAN", "lokasi": "KINDERWORLD CHILD DEVELOPMENT JALAN MIDAH BESAR, TAMAN MIDAH, 56000 KUALA LUMPUR", "onset": "26/02/2026", "tamat": "27/02/2026", "due30": "28/03/2026", "baki": -269, "aktif": false, "status_raw": "TAMAT", "bil_kes": 15, "pegawai": "PPKP U5 ALVIN ASHEL ANAK SEMAYA"}, {"bil": 18, "rujukan": "PKC/SURVELAN/INFLUENZA/02/2026 (EPISOD 1)", "me": "ME09", "penyakit": "INFLUENZA B", "lokasi": "PPDK AL MAWADDAH, KEM PERDANA SUNGAI \nBESI, 57000, KUALA LUMPUR.", "onset": "02/03/2026", "tamat": "03/11/2026", "due30": "09/04/2026", "baki": -257, "aktif": false, "status_raw": "TAMAT", "bil_kes": 8, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 19, "rujukan": "PKC/CDC/CHICKENPOX/02/2026", "me": "ME09", "penyakit": "CHICKENPOX", "lokasi": "PASTI DARUL TARBIAH ,66-1, JALAN TASIK UTAMA 5, SUNGAI BESI, 57000 KUALA LUMPUR, WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "15/03/2026", "tamat": "24/04/2026", "due30": "23/05/2026", "baki": -213, "aktif": false, "status_raw": "TAMAT", "bil_kes": 29, "pegawai": "PPKP U5 AZIZAH BINTI BERTIAK"}, {"bil": 20, "rujukan": "PKC/SURVELAN/AGE(NOROVIRUS)/03/2026", "me": "ME09", "penyakit": "AGE", "lokasi": "ASRAMA PUTERA SEKOLAH MENENGAH TEKNIK KUALA LUMPUR, JALAN YAACOB LATIF BANDAR TUN RAZAK 56000 KUALA LUMPUR", "onset": "04/03/2026", "tamat": "03/08/2026", "due30": "06/04/2026", "baki": -260, "aktif": false, "status_raw": "TAMAT", "bil_kes": 11, "pegawai": "PPKP U5 JAMALLUDIN BIN OMAR"}, {"bil": 21, "rujukan": "PKC/CDC/HFMD/03/2026", "me": "ME09", "penyakit": "HFMD", "lokasi": "KELAS 1H SJK (C) IMBI JALAN 39/119 TAMAN TAYNTON VIEW 56000 CHERAS KUALA LUMPUR", "onset": "05/03/2026", "tamat": "14/03/2026", "due30": "12/04/2026", "baki": -254, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 22, "rujukan": "PKC/CDC/KRM/02/2026 (EPISOD 1)", "me": "ME13", "penyakit": "KERACUNAN MAKANAN", "lokasi": "QMINDS EDUCATION CENTRE, 26-1 & 26-2, 28-1 & 28, PUSAT PERNIAGAAN DANAU LUMAYAN, 2, JALAN DANAU LUMAYAN 1, BANDAR SRI PERMAISURI, 56000 CHERAS, WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "31/03/2026", "tamat": "18/04/2026", "due30": "17/05/2026", "baki": -219, "aktif": false, "status_raw": "TAMAT", "bil_kes": 84, "pegawai": "PPKP U5 JAMALLUDIN BIN OMAR"}, {"bil": 23, "rujukan": "PKC/CDC/COVID-19/06/2026", "me": "ME14", "penyakit": "COVID19", "lokasi": "A-18-12 RESIDENSI RAZAKMAS 2 BANDAR TUN RAZAK, KUALA LUMPUR", "onset": "01/04/2026", "tamat": "28/04/2026", "due30": "27/05/2026", "baki": -209, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 24, "rujukan": "PKC/CDC/SCABIES/02/2026", "me": "ME14", "penyakit": "SCABIES", "lokasi": "RUMAH KANAK-KANAK TENGKU BUDRIAH, BATU 4, JALAN CHERAS, 56000, KUALA LUMPUR", "onset": "28/04/2026", "tamat": "22/06/2026", "due30": "21/07/2026", "baki": -154, "aktif": false, "status_raw": "TAMAT", "bil_kes": 17, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 25, "rujukan": "PKC/CDC/HFMD/04/2026", "me": "ME14", "penyakit": "HFMD", "lokasi": "NO.11 LORONG MEWAH 9 BANDAR TUN RAZAK, 56000 KUALA LUMPUR", "onset": "06/04/2026", "tamat": "15/04/2026", "due30": "14/05/2026", "baki": -222, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 26, "rujukan": "PKC/CDC/HFMD/05/2026", "me": "ME14", "penyakit": "HFMD", "lokasi": "2-11-3 DESA TUN RAZAK APARTMENT JALAN 18/118B KUALA LUMPUR", "onset": "09/04/2026", "tamat": "18/04/2026", "due30": "17/05/2026", "baki": -219, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 27, "rujukan": "PKC/CDC/HFMD/06/2026", "me": "ME15", "penyakit": "HFMD", "lokasi": "RUMAH KANAK-KANAK TENGKU BUDRIAH, BATU 4, JALAN CHERAS, 56000, KUALA LUMPUR", "onset": "06/05/2026", "tamat": "15/05/2026", "due30": "13/06/2026", "baki": -192, "aktif": false, "status_raw": "TAMAT", "bil_kes": 12, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 28, "rujukan": "PKC/CDC/CHICKENPOX/03/2026", "me": "ME15", "penyakit": "CHICKENPOX", "lokasi": "A-36-02, RESIDENSI TASIK MAS NO 10, JALAN 9/118B, DESA TUN RAZAK 56000 KUALA LUMPUR", "onset": "13/04/2026", "tamat": "24/05/2026", "due30": "22/06/2026", "baki": -183, "aktif": false, "status_raw": "TAMAT", "bil_kes": 4, "pegawai": "PPKP U5 TEOH BOON HOW"}, {"bil": 29, "rujukan": "PKC/CDC/HFMD/07/2026", "me": "ME16", "penyakit": "HFMD", "lokasi": "TADIKA MAYTER (TADIKA MUDA) – CONNAUGHT NO. 1, JALAN SARJANA 1, TAMAN CONNAUGHT, 56000 CHERAS, KUALA LUMPUR", "onset": "21/04/2026", "tamat": "30/04/2026", "due30": "29/05/2026", "baki": -207, "aktif": false, "status_raw": "TAMAT", "bil_kes": 5, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 30, "rujukan": "PKC/CDC/HFMD/08/2026", "me": "ME16", "penyakit": "HFMD", "lokasi": "NO 38 BANDAR TASIK SELATAN 57100 KUALA LUMPUR", "onset": "-", "tamat": "28/04/2026", "due30": "27/05/2026", "baki": -209, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 31, "rujukan": "PKC/CDC/HFMD/09/2026", "me": "ME16", "penyakit": "HFMD", "lokasi": "Q-DEES M VERTICA , A-01-07, M VERTICA RESIDENCE, 555, JLN CHERAS, TAMAN PERTAMA, 56000 CHERAS", "onset": "27/04/2026", "tamat": "05/06/2026", "due30": "04/06/2026", "baki": -201, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 32, "rujukan": "PKC/CDC/COVID-19/07/2026", "me": "ME17", "penyakit": "COVID19", "lokasi": "5-2-CONDOMINIUM SRI PUTERI JLN JELAWAT 1 56000 WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "24/04/2026", "tamat": "21/05/2026", "due30": "19/06/2026", "baki": -186, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 33, "rujukan": "PKC/CDC/HFMD/10/2026", "me": "ME17", "penyakit": "HFMD", "lokasi": "CIC ALAM DAMAI , 29-G, JALAN DAMAI NIAGA, ALAM DAMAI, 56000 CHERAS, WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "27/04/2026", "tamat": "05/06/2026", "due30": "04/06/2026", "baki": -201, "aktif": false, "status_raw": "TAMAT", "bil_kes": 4, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 34, "rujukan": "PKC/SURVELAN/INFLUENZA/03/2026", "me": "ME17", "penyakit": "INFLUENZA B", "lokasi": "KELAS 5S SJK(C) TAMAN CONNAUGHT, JALAN GELIGA,TAMAN CONNAUGHT 56000 KUALA LUMPUR WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "30/04/2026", "tamat": "23/05/2026", "due30": "21/06/2026", "baki": -184, "aktif": false, "status_raw": "TAMAT", "bil_kes": 6, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 35, "rujukan": "PKC/SURVELAN/INFLUENZA/04/2026", "me": "ME18", "penyakit": "INFLUENZA B", "lokasi": "KELAS 5M, SJK (C) IMBI JALAN 39/119 TAMAN TAYNTON VIEW, 56000 CHERAS, KUALA LUMPUR", "onset": "01/05/2026", "tamat": "05/11/2026", "due30": "09/06/2026", "baki": -196, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 36, "rujukan": "PKC/CDC/HFMD/11/2026", "me": "ME19", "penyakit": "HFMD", "lokasi": "CUTIE COTTAGE BABY & CHILD CARE CENTRE, UNIT M-03, MEZZANINE FLOOR, KOMUNE LIVING & WELLNESS JLN TASIK PERMAISURI 2, BANDAR SRI PERMAISURI, 56000 KUALA LUMPUR", "onset": "13/05/2026", "tamat": "22/05/2026", "due30": "20/06/2026", "baki": -185, "aktif": false, "status_raw": "TAMAT", "bil_kes": 7, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 37, "rujukan": "PKC/CDC/HFMD/12/2026", "me": "ME19", "penyakit": "HFMD", "lokasi": "SHINE ITSY BIPSY, LOT 72A-1 AMBER BUSINESS PLAZA 2, JALAN JELAWAT 1", "onset": "12/05/2026", "tamat": "21/05/2026", "due30": "19/06/2026", "baki": -186, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 38, "rujukan": "PKC/CDC/COVID-19/08/2026", "me": "ME19", "penyakit": "COVID19", "lokasi": "NO.7 JALAN DAMAI JASA 2 ALAM DAMAI", "onset": "11/05/2026", "tamat": "06/07/2026", "due30": "06/07/2026", "baki": -169, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 39, "rujukan": "PKC/SURVELAN/INFLUENZA/05/2026", "me": "ME20", "penyakit": "INFLUENZA A", "lokasi": "KELAS 2M SEKOLAH JENIS KEBANGSAAN (CINA) KUNG MIN JALAN LANDAK, PUDU, 55100 KUALA LUMPUR", "onset": "16/05/2026", "tamat": "26/05/2026", "due30": "24/06/2026", "baki": -181, "aktif": false, "status_raw": "TAMAT", "bil_kes": 4, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 40, "rujukan": "PKC/CDC/CHICKENPOX/04/2026", "me": "ME20", "penyakit": "CHICKENPOX", "lokasi": "RUMAH KANAK-KANAK TENGKU BUDRIAH, BATU 4, JALAN CHERAS, 56000, KUALA LUMPUR", "onset": "18/05/2026", "tamat": "28/06/2026", "due30": "27/07/2026", "baki": -148, "aktif": false, "status_raw": "TAMAT", "bil_kes": 18, "pegawai": "PPKP U5 TEOH BOON HOW"}, {"bil": 41, "rujukan": "PKC/CDC/HFMD/13/2026", "me": "ME21", "penyakit": "HFMD", "lokasi": "KINDERWORLD CHILD DEVELOPMENT @ BRANCH, NO 5, JALAN BUDIMAN, TAMAN MIDAH, 56000 KUALA LUMPUR", "onset": "25/05/2026", "tamat": "06/03/2026", "due30": "02/07/2026", "baki": -173, "aktif": false, "status_raw": "TAMAT", "bil_kes": 8, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 42, "rujukan": "PKC/CDC/HFMD/14/2026", "me": "ME21", "penyakit": "HFMD", "lokasi": "NO 41, JALAN DAMAI MURNI 8, ALAM DAMAI CHERAS, 56000 KUALA LUMPUR", "onset": "24/05/2026", "tamat": "06/02/2026", "due30": "01/07/2026", "baki": -174, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 43, "rujukan": "PKC/CDC/HFMD/15/2026", "me": "ME22", "penyakit": "HFMD", "lokasi": "L22-06 THE HOLMES, JALAN BAKTI , BANDAR TUN  RAZAK 56000 KUALA LUMPUR", "onset": "30/05/2026", "tamat": "06/09/2026", "due30": "08/07/2026", "baki": -167, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 44, "rujukan": "PKC/CDC/CHICKENPOX/05/2026", "me": "ME22", "penyakit": "CHICKENPOX", "lokasi": "PASTI IKHWAN , JALAN JELAWAT 1, TAMAN IKAN EMAS, 56000 KUALA LUMPUR,", "onset": "03/06/2026", "tamat": "14/07/2026", "due30": "12/08/2026", "baki": -132, "aktif": false, "status_raw": "TAMAT", "bil_kes": 17, "pegawai": "PPKP U5 AZIZAH BINTI BERTIAK"}, {"bil": 45, "rujukan": "PKC/CDC/COVID-19/09/2026", "me": "ME23", "penyakit": "COVID19", "lokasi": "BLOK 2-14-1, DESA TASIK SUNGAI BESI, 57000 KUALA LUMPUR", "onset": "10/06/2026", "tamat": "07/07/2026", "due30": "05/08/2026", "baki": -139, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 46, "rujukan": "PKC/SURVELAN/AGE(NOROVIRUS)/04/2026", "me": "ME23", "penyakit": "AGE", "lokasi": "SEKOLAH MENENGAH AGAMA MAJLIS AGAMA ISLAM WILAYAH PERSEKUTUAN, JALAN SRI PERMAISURI 9, BANDAR SRI PERMAISURI, 56000 CHERAS, WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "12/06/2026", "tamat": "16/06/2026", "due30": "15/07/2026", "baki": -160, "aktif": false, "status_raw": "TAMAT", "bil_kes": 58, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 47, "rujukan": "PKC/CDC/COVID-19/10/2026", "me": "ME24", "penyakit": "COVID19", "lokasi": "C-38-03A, M VERTICA, JALAN CHERAS 56000 WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "12/06/2026", "tamat": "07/09/2026", "due30": "07/08/2026", "baki": -137, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 48, "rujukan": "PKC/CDC/CHICKENPOX/06/2026", "me": "ME24", "penyakit": "CHICKENPOX", "lokasi": "BLOK D-12-05, PANGSAPURI KOS RENDAH BANDAR TASIK SELATAN, JALAN 30/146 BANDAR TASIK SELATAN, 57000 KUALA LUMPUR", "onset": "14/06/2026", "tamat": "25/07/2026", "due30": "23/08/2026", "baki": -121, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 TEOH BOON HOW"}, {"bil": 49, "rujukan": "PKC/CDC/COVID-19/11/2026", "me": "ME24", "penyakit": "COVID19", "lokasi": "B-13A-07, TRINITY AQUATA CONDOMINIUM, NO. 2, JALAN 1/141, OFF, SUNGAI BESI EXPY, 57100 KUALA LUMPUR", "onset": "11/06/2026", "tamat": "07/08/2026", "due30": "06/08/2026", "baki": -138, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 50, "rujukan": "PKC/CDC/COVID-19/12/2026", "me": "ME24", "penyakit": "COVID19", "lokasi": "C-02-08, RESIDENSI SATERIA, NO.2 JALAN TASIK SELATAN 21 BANDAR TASIK SELATAN", "onset": "13/06/2026", "tamat": "15/07/2026", "due30": "13/08/2026", "baki": -131, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 51, "rujukan": "PKC/CDC/COVID-19/13/2026", "me": "ME24", "penyakit": "COVID19", "lokasi": "A4-09-06, RESIDENSI PR1MA ALAM DAMAI, NO 8, PERSIARAN BESTARI, ALAM DAMAI, 56000 KUALA LUMPUR", "onset": "09/06/2026", "tamat": "07/06/2026", "due30": "04/08/2026", "baki": -140, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 52, "rujukan": "PKC/CDC/COVID-19/14/2026", "me": "ME24", "penyakit": "COVID19", "lokasi": "ROOM A LEVEL 3, LECADIA PRIMACARE CENTRE, JLN PUDU, PUDU, 55100 KUALA LUMPUR", "onset": "17/06/2026", "tamat": "14/07/2026", "due30": "12/08/2026", "baki": -132, "aktif": false, "status_raw": "TAMAT", "bil_kes": 6, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 53, "rujukan": "PKC/CDC/COVID-19/15/2026", "me": "ME24", "penyakit": "COVID19", "lokasi": "PUSAT JAGAAN EN YUAN PLT, 5A JALAN 28, KAMPUNG CHERAS BARU", "onset": "18/06/2026", "tamat": "16/07/2026", "due30": "14/08/2026", "baki": -130, "aktif": false, "status_raw": "TAMAT", "bil_kes": 8, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 54, "rujukan": "PKC/CDC/HFMD/16/2026", "me": "ME25", "penyakit": "HFMD", "lokasi": "PLAYSCHOOL LITTLE CALIPHS, NO 22-1, JALAN DWITASIK,DATARAN DWITASIK,BANDAR SRI PERMAISURI, 56000 KUALA LUMPUR.", "onset": "17/06/2026", "tamat": "28/06/2026", "due30": "27/07/2026", "baki": -148, "aktif": false, "status_raw": "TAMAT", "bil_kes": 5, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 55, "rujukan": "PKC/CDC/CHICKENPOX/07/2026", "me": "ME25", "penyakit": "CHICKENPOX", "lokasi": "TADIKA & SRI TERANG HATI BANDAR TASIK SELATAN,57 & 59, JALAN 8/146 BANDAR TASIK SELATAN, BANDAR TASIK SELATAN, 57000 KUALA LUMPUR, WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "14/07/2026", "tamat": "24/08/2026", "due30": "22/09/2026", "baki": -91, "aktif": false, "status_raw": "TAMAT", "bil_kes": 29, "pegawai": "PPKP U5 TEOH BOON HOW"}, {"bil": 56, "rujukan": "PKC/CDC/COVID-19/16/2026", "me": "ME25", "penyakit": "COVID19", "lokasi": "ANGELBELL KINDERGARTEN TAMAN CHERAS (YULEK), NO. 31, JALAN PELAGA, TAMAN CHERAS, 56100 CHERAS, KUALA LUMPUR", "onset": "17/06/2026", "tamat": "14/07/2026", "due30": "12/08/2026", "baki": -132, "aktif": false, "status_raw": "TAMAT", "bil_kes": 6, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 57, "rujukan": "PKC/CDC/HFMD/17/2026", "me": "ME26", "penyakit": "HFMD", "lokasi": "PRA SEKOLAH, SEKOLAH JENIS KEBANGSAAN TAMIL CHERAS, KM 4, JLN CHERAS, CHERAS BATU 2 1/2, 55100 KUALA LUMPUR", "onset": "02/07/2026", "tamat": "07/11/2026", "due30": "09/08/2026", "baki": -135, "aktif": false, "status_raw": "TAMAT", "bil_kes": 7, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 58, "rujukan": "PKC/CDC/HFMD/18/2026 (EPISOD 2)", "me": "ME27", "penyakit": "HFMD", "lokasi": "CUTIE COTTAGE BABY & CHILD CARE CENTRE, BANGUNAN RU EMAS (KOMUNE LIVING & WELLNESS, \nUNIT M-04, MEZZANINE FLOOR, 21, JALAN TASIK PERMAISURI 2, BANDAR TUN RAZAK, 56000, KUALA LUMPUR", "onset": "06/07/2026", "tamat": "15/07/2026", "due30": "13/08/2026", "baki": -131, "aktif": false, "status_raw": "TAMAT", "bil_kes": 4, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 59, "rujukan": "PKC/CDC/HFMD/19/2026", "me": "ME27", "penyakit": "HFMD", "lokasi": "TADIKA LITTLE CALIPH, KEM PERDANA SUNGAI BESI, BLOK C2, JALAN KEDAH ,57100, SUNGAI BESI , KUALA LUMPUR", "onset": "06/07/2026", "tamat": "15/07/2026", "due30": "13/08/2026", "baki": -131, "aktif": false, "status_raw": "TAMAT", "bil_kes": 6, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 60, "rujukan": "PKC/CDC/KRM/03/2026 (EPISOD 1)", "me": "ME27", "penyakit": "KERACUNAN MAKANAN", "lokasi": "UNIVERSITI POLY-TECH MARA MALAYSIA (UPTM) KUALA LUMPUR, JALAN 7/91, TAMAN SHAMELIN PERKASA, 56100 KUALA LUMPUR", "onset": "08/07/2026", "tamat": "15/07/2026", "due30": "13/08/2026", "baki": -131, "aktif": false, "status_raw": "TAMAT", "bil_kes": 41, "pegawai": "PPKP U5 ALVIN ASHEL ANAK SEMAYA"}, {"bil": 61, "rujukan": "PKC/CDC/COVID-19/17/2026", "me": "ME27", "penyakit": "COVID19", "lokasi": "B-11-14, APARTMENT LUMAYAN, BANDAR TUN RAZAK, 56000 CHERAS, KL", "onset": "08/07/2026", "tamat": "08/04/2026", "due30": "02/09/2026", "baki": -111, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 62, "rujukan": "PKC/CDC/HFMD/20/2026", "me": "ME27", "penyakit": "HFMD", "lokasi": "BLOK 35-04-04 FLAT SRI JOHOR KM 4 56000 CHERAS KUALA LUMPUR", "onset": "11/07/2026", "tamat": "20/07/2026", "due30": "18/08/2026", "baki": -126, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 63, "rujukan": "PKC/CDC/COVID-19/18/2026", "me": "ME28", "penyakit": "COVID19", "lokasi": "C2-39-13 A, ARTE CHERAS, JALAN MIDAH, TMAN MIDAH 56000 KUALA LUMPUR", "onset": "11/07/2026", "tamat": "08/07/2026", "due30": "05/09/2026", "baki": -108, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 64, "rujukan": "PKC/SURVELAN/ILI/03/2026 (EPISOD 1)", "me": "ME28", "penyakit": "ILI", "lokasi": "BLOK P03-09 JALAN 3/91A , TAMAN SHAMELIN PERKASA , CHERAS , KUALA LUMPUR", "onset": "14/07/2026", "tamat": "23/07/2026", "due30": "21/08/2026", "baki": -123, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 65, "rujukan": "PKC/CDC/COVID-19/19/2026", "me": "ME28", "penyakit": "COVID19", "lokasi": "68, JALAN MIDAH 19A TAMAN MIDAH, 56000 KUALA LUMPUR, WILAYAH PERSEKUTUAN KUALA LUMPUR.", "onset": "13/07/2026", "tamat": "08/09/2026", "due30": "07/09/2026", "baki": -106, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 66, "rujukan": "PKC/SURVELAN/INFLUENZA/06/2026", "me": "ME28", "penyakit": "INFLUENZA A", "lokasi": "TAHUN 6 SEKOLAH JENIS KEBANGSAAN CINA (SJKC) TAMAN CONNAUGHT, TAMAN CONNAUGHT 56000 CHERAS KUALA LUMPUR", "onset": "14/07/2026", "tamat": "26/07/2026", "due30": "24/08/2026", "baki": -120, "aktif": false, "status_raw": "TAMAT", "bil_kes": 10, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 67, "rujukan": "PKC/CDC/HFMD/21/2026", "me": "ME28", "penyakit": "HFMD", "lokasi": "PRA SEKOLAH, SK SRI PERMAISURI, JALAN 6/106, BANDAR SRI PERMAISURI, 56000, KUALA LUMPUR", "onset": "16/07/2026", "tamat": "25/07/2026", "due30": "23/08/2026", "baki": -121, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 68, "rujukan": "PKC/SURVELAN/INFLUENZA/07/2026", "me": "ME28", "penyakit": "INFLUENZA A", "lokasi": "KELAS TAHUN 1 ZAMRUD, SK SG BESI, 57000 , CHERAS KUALA LUMPUR", "onset": "14/07/2026", "tamat": "23/07/2026", "due30": "21/08/2026", "baki": -123, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 69, "rujukan": "PKC/SURVELAN/INFLUENZA/08/2026", "me": "ME28", "penyakit": "INFLUENZA A", "lokasi": "TASKA PERMATA 2, HOSPITAL CANSELOR TUANKU MUHRIZ UKM, JALAN YAACOB LATIF BANDAR TUN RAZAK, 56000 CHERAS KUALA LUMPUR", "onset": "12/07/2026", "tamat": "08/03/2026", "due30": "01/09/2026", "baki": -112, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 70, "rujukan": "PKC/SURVELAN/INFLUENZA/09/2026", "me": "ME28", "penyakit": "INFLUENZA B", "lokasi": "TADIKA BRAINY BUNCH, NO. 39-1 JALAN DWITASIK 1 DATARAN DWITASIK, BANDAR SRI PERMAISURI, 56000, CHERAS, KUALA LUMPUR.", "onset": "15/07/2026", "tamat": "26/07/2026", "due30": "24/08/2026", "baki": -120, "aktif": false, "status_raw": "TAMAT", "bil_kes": 15, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 71, "rujukan": "PKC/CDC/COVID-19/20/2026", "me": "ME28", "penyakit": "COVID19", "lokasi": "22-03-11, PANGSAPURI CHERAS 4E, JALAN CHERAS, BATU 4, 56000 KUALA LUMPUR", "onset": "15/07/2026", "tamat": "08/11/2026", "due30": "09/09/2026", "baki": -104, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 72, "rujukan": "PKC/CDC/KRM/04/2026 (EPISOD 1)", "me": "ME29", "penyakit": "KERACUNAN MAKANAN", "lokasi": "UNIVERSITI POLY-TECH MARA MALAYSIA (UPTM) KUALA LUMPUR, JALAN 7/91, TAMAN SHAMELIN PERKASA, 56100 KUALA LUMPUR", "onset": "22/07/2026", "tamat": "29/07/2026", "due30": "27/08/2026", "baki": -117, "aktif": false, "status_raw": "TAMAT", "bil_kes": 136, "pegawai": "PPKP U5 JAMALLUDIN BIN OMAR"}, {"bil": 73, "rujukan": "PKC/CDC/INFLUENZA/10/2026", "me": "ME29", "penyakit": "INFLUENZA B", "lokasi": "SRITI (SEK REN INTERGRASI TERAS ISLAM) DARUL TARBIAH , NO 16-2 PUSAT NIAGA VELODROM , JALAN DATARAN VELODROM 56100 CHERAS , KUALA LUMPUR", "onset": "21/07/2026", "tamat": "31/07/2026", "due30": "29/08/2026", "baki": -115, "aktif": false, "status_raw": "TAMAT", "bil_kes": 5, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 74, "rujukan": "PKC/CDC/INFLUENZA/11/2026", "me": "ME29", "penyakit": "INFLUENZA A", "lokasi": "SMSS (SEKOLAH MENENGAH SAINS SELANGOR) JALAN YAACOB LATIF, BANDAR TUN RAZAK, 56000 KUALA LUMPUR, WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "23/07/2026", "tamat": "08/02/2026", "due30": "31/08/2026", "baki": -113, "aktif": false, "status_raw": "TAMAT", "bil_kes": 24, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 75, "rujukan": "PKC/CDC/INFLUENZA/12/2026", "me": "ME29", "penyakit": "INFLUENZA A", "lokasi": "SMKSM (SEKOLAH MENENGAH KEBANGSAAN SERI MUTIARA) 8, JALAN 31/119, TAMAN TAYNTON VIEW, 56000 KUALA LUMPUR, WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "23/07/2026", "tamat": "08/01/2026", "due30": "30/08/2026", "baki": -114, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 76, "rujukan": "PKC/CDC/HFMD/22/2026", "me": "ME30", "penyakit": "HFMD", "lokasi": "KASIH NILLY NURSERY, BLOK B WARISAN CITYVIEW, 55200 KUALA LUMPUR", "onset": "28/07/2026", "tamat": "08/06/2026", "due30": "04/09/2026", "baki": -109, "aktif": false, "status_raw": "TAMAT", "bil_kes": 5, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 77, "rujukan": "PKC/CDC/COVID-19/21/2026", "me": "ME30", "penyakit": "COVID19", "lokasi": "A1-14-07, RESIDENSI PR1MA ALAM DAMAI, NO 8, PERSIARAN BESTARI, ALAM DAMAI, 56000 KUALA LUMPUR", "onset": "26/07/2026", "tamat": "14/08/2026", "due30": "12/09/2026", "baki": -101, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 78, "rujukan": "PKC/CDC/HFMD/23/2026", "me": "ME30", "penyakit": "HFMD", "lokasi": "PLAYSCHOOL LITTLE CALIPHS SUNGAI BESI, 26-1, JALAN TASIK UTAMA 5, SUNGAI BESI, 57000 KUALA LUMPUR", "onset": "27/07/2026", "tamat": "08/05/2026", "due30": "03/09/2026", "baki": -110, "aktif": false, "status_raw": "TAMAT", "bil_kes": 6, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 79, "rujukan": "PKC/CDC/CHICKENPOX/08/2026", "me": "ME30", "penyakit": "CHICKENPOX", "lokasi": "BLOCK 28-17-02 PRIMA MIDAH HEIGHTS CONDO, JALAN MIDAH 8, TAMAN MIDAH, 56000 KUALA LUMPUR", "onset": "26/07/2026", "tamat": "09/05/2026", "due30": "04/10/2026", "baki": -79, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 AZIZAH BINTI BERTIAK"}, {"bil": 80, "rujukan": "PKC/CDC/HFMD/24/2026", "me": "ME31", "penyakit": "HFMD", "lokasi": "TASKA HCTM, HOSPITAL CANSELOR TUANKU MUHRIZ, JALAN YAACOB LATIF KUALA LUMPUR, BANDAR TUN RAZAK, 56000 CHERAS, WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "03/08/2026", "tamat": "08/12/2026", "due30": "10/09/2026", "baki": -103, "aktif": false, "status_raw": "TAMAT", "bil_kes": 4, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 81, "rujukan": "PKC/CDC/INFLUENZA/13/2026", "me": "ME31", "penyakit": "INFLUENZA A", "lokasi": "SEKOLAH KEBANGSAAN SRI PERMAISURI, JALAN 6/106, BANDAR SRI PERMAISURI 56000 CHERAS KUALA LUMPUR.", "onset": "01/08/2026", "tamat": "20/08/2026", "due30": "18/09/2026", "baki": -95, "aktif": false, "status_raw": "TAMAT", "bil_kes": 7, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 82, "rujukan": "PKC/CDC/INFLUENZA/14/2026", "me": "ME31", "penyakit": "INFLUENZA B", "lokasi": "BILIK BAYI, RUMAH KANAK-KANAK TENGKU BUDRIAH, BATU 4, JALAN CHERAS, 56000, KUALA LUMPUR", "onset": "15/08/2026", "tamat": "25/08/2026", "due30": "23/09/2026", "baki": -90, "aktif": false, "status_raw": "TAMAT", "bil_kes": 7, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 83, "rujukan": "PKC/CDC/HFMD/25/2026", "me": "ME32", "penyakit": "HFMD", "lokasi": "KEEDSFLIX PLAYSCHOOL & PRESCHOOL BANDAR TASIK PERMAISURI", "onset": "12/08/2026", "tamat": "21/08/2026", "due30": "19/09/2026", "baki": -94, "aktif": false, "status_raw": "TAMAT", "bil_kes": 6, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 84, "rujukan": "PKC/CDC/INFLUENZA/15/2026", "me": "ME32", "penyakit": "INFLUENZA A", "lokasi": "TADIKA  MAIWP KIDS SUMAYYAH\nJALAN DANAU LUIMAYAN BSP", "onset": "13/08/2026", "tamat": "22/08/2026", "due30": "20/09/2026", "baki": -93, "aktif": false, "status_raw": "TAMAT", "bil_kes": 10, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 85, "rujukan": "PKC/CDC/COVID-19/22/2026", "me": "ME32", "penyakit": "COVID19", "lokasi": "C-2-7, KUATERS INSTITUSI PENDIDIKAN", "onset": "12/08/2026", "tamat": "09/08/2026", "due30": "07/10/2026", "baki": -76, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 86, "rujukan": "PKC/CDC/INFLUENZA/16/2026", "me": "ME32", "penyakit": "INFLUENZA A", "lokasi": "TAHUN 4 SEKOLAH KEBANGSAAN SERI TASIK JALAN SRI PERMAISURI 1, BANDAR SRI PERMAISURI KUALA LUMPUR(SKST)", "onset": "28/08/2026", "tamat": "09/06/2026", "due30": "05/10/2026", "baki": -78, "aktif": false, "status_raw": "TAMAT", "bil_kes": 10, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 87, "rujukan": "PKC/CDC/CHICKENPOX/09/2026", "me": "ME32", "penyakit": "CHICKENPOX", "lokasi": "TABIKA KEMAS MARKAS PEMERINTAH BLOCK E1, BLOK E1 , TABIKA KEMAS MARKAS PEMERINTAH JALAN LABUAN 5 KEM PERDANA, SUNGAI BESI, Desa Tun Razak, 57000 Kuala Lumpur, Wilayah Persekutuan Kuala Lumpur", "onset": "14/08/2026", "tamat": "24/09/2026", "due30": "23/10/2026", "baki": -60, "aktif": false, "status_raw": "TAMAT", "bil_kes": 6, "pegawai": "PPKP U5 AZIZAH BINTI BERTIAK"}, {"bil": 88, "rujukan": "PKC/SURVELAN/INFLUENZA/17/2026", "me": "ME33", "penyakit": "INFLUENZA A", "lokasi": "TADIKA LITTLE CALIPHS, NO 20-1, JALAN TASIK UTAMA 7, \nMEDAN NIAGA TASIK DAMAI, 57100, SG BESI, CHERAS, KUALA LUMPUR", "onset": "14/08/2026", "tamat": "26/08/2026", "due30": "24/09/2026", "baki": -89, "aktif": false, "status_raw": "TAMAT", "bil_kes": 16, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 89, "rujukan": "PKC/SURVELAN/INFLUENZA/18/2026", "me": "ME33", "penyakit": "INFLUENZA A", "lokasi": "DORM RUMAH KANAK-KANAK TENGKU BUDRIAH, JALAN YAACOB LATIF,\nCHERAS ,56000 KUALA LUMPUR, WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "18/08/2026", "tamat": "27/08/2026", "due30": "25/09/2026", "baki": -88, "aktif": false, "status_raw": "TAMAT", "bil_kes": 8, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 90, "rujukan": "PKC/SURVELAN/INFLUENZA/19/2026", "me": "ME33", "penyakit": "INFLUENZA A", "lokasi": "TADIKA TERUS MAJU LAGI CERGAS, 10 & 12 JALAN MIDAH 10A, TAMAN MIDAH 56000, CHERAS, KUALA LUMPUR", "onset": "18/08/2026", "tamat": "27/08/2026", "due30": "25/09/2026", "baki": -88, "aktif": false, "status_raw": "TAMAT", "bil_kes": 15, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 91, "rujukan": "PKC/CDC/COVID-19/23/2026 EPISOD 1", "me": "ME33", "penyakit": "COVID19", "lokasi": "LECADIA PRIMACARE CENTRE, JLN PUDU, PUDU, 55100 KUALA LUMPUR", "onset": "15/08/2026", "tamat": "20/09/2026", "due30": "19/10/2026", "baki": -64, "aktif": false, "status_raw": "TAMAT", "bil_kes": 5, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 92, "rujukan": "PKC/SURVELAN/INFLUENZA/20/2026", "me": "ME33", "penyakit": "INFLUENZA A", "lokasi": "TADIKA GENIUS AULAD NO 45, THE TRILLIUM, MEDAN NIAGA TASIK DAMAI, 1, JALAN TASIK UTAMA 3, SUNGAI BESI, 57000 KUALA LUMPUR", "onset": "17/08/2026", "tamat": "27/08/2026", "due30": "25/09/2026", "baki": -88, "aktif": false, "status_raw": "TAMAT", "bil_kes": 10, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 93, "rujukan": "PKC/SURVELAN/INFLUENZA/21/2026", "me": "ME33", "penyakit": "INFLUENZA A", "lokasi": "TASKA ANAK PINTAR, HOSPITAL PAKAR KANAK KANAK, JALAN YAACOB LATIF, CHERAS", "onset": "18/08/2026", "tamat": "27/08/2026", "due30": "25/09/2026", "baki": -88, "aktif": false, "status_raw": "TAMAT", "bil_kes": 10, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 94, "rujukan": "PKC/CDC/HFMD/26/2026", "me": "ME34", "penyakit": "HFMD", "lokasi": "LITTLE DREAMERS CHILDCARE CENTRE, NO 6-1, JALAN TASIK UTAMA 9, MEDAN NIAGA SG BESI", "onset": "23/08/2026", "tamat": "09/05/2026", "due30": "04/10/2026", "baki": -79, "aktif": false, "status_raw": "TAMAT", "bil_kes": 6, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 95, "rujukan": "PKC/SURVELAN/INFLUENZA/22/2026", "me": "ME34", "penyakit": "INFLUENZA A/B", "lokasi": "SJKC NAAM KHEUNG, JLN BATU 3½, JLN CHERAS, 56000 CHERAS, KUALA LUMPUR.", "onset": "15/09/2026", "tamat": "25/09/2026", "due30": "24/10/2026", "baki": -59, "aktif": false, "status_raw": "TAMAT", "bil_kes": 17, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 96, "rujukan": "PKC/CDC/HFMD/27/2026", "me": "ME35", "penyakit": "HFMD", "lokasi": "KEEDSLIX CAMPUS SG BESI", "onset": "01/09/2026", "tamat": "16/09/2026", "due30": "15/10/2026", "baki": -68, "aktif": false, "status_raw": "TAMAT", "bil_kes": 6, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 97, "rujukan": "PKC/CDC/HFMD/28/2026", "me": "ME35", "penyakit": "HFMD", "lokasi": "TASKA AL-BAGHDADI, N0 51, JALAN DWITASIK 1, DATARAN DWITASIK, 57000, KUALA LUMPUR", "onset": "02/09/2026", "tamat": "09/11/2026", "due30": "10/10/2026", "baki": -73, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 98, "rujukan": "PKC/CDC/HFMD/29/2026", "me": "ME37", "penyakit": "HFMD", "lokasi": "11- 04-15, PPR SERI ALAM FASA 2, JALAN 1/78 OFF JALAN ISTANA, WPKL", "onset": "13/09/2026", "tamat": "22/09/2026", "due30": "21/10/2026", "baki": -62, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 99, "rujukan": "PKC/CDC/CHICKEN POX/10/2026", "me": "ME38", "penyakit": "CHICKENPOX", "lokasi": "TASKA QISTINA ,ARAS BAWAH BLOK B, KUARTERS HOSPITAL REHABILITASI CHERAS, JALAN YAACOB LATIF, CHERAS, 56000 KUALA LUMPUR.", "onset": "21/09/2026", "tamat": "11/01/2026", "due30": "30/11/2026", "baki": -22, "aktif": false, "status_raw": "TAMAT", "bil_kes": 10, "pegawai": "PPKP U5 AZIZAH BINTI BERTIAK"}, {"bil": 100, "rujukan": "PKC/CDC/KRM/0452026 (EPISOD 1)", "me": "ME39", "penyakit": "KERACUNAN MAKANAN", "lokasi": "BG-06 MANDARINA COURT JALAN 10/142 BUKIT MANDARINA", "onset": "29/09/2026", "tamat": "10/01/2026", "due30": "30/10/2026", "baki": -53, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 ALVIN ASHEL ANAK SEMAYA"}, {"bil": 101, "rujukan": "PKC/CDC/HFMD/30/2026", "me": "ME43", "penyakit": "HFMD", "lokasi": "4-2-1, PPR SERI ALAM, JLN SUNGAI BESI, PUDU, 57100 KUALA\nLUMPUR", "onset": "21/10/2026", "tamat": "30/10/2026", "due30": "28/11/2026", "baki": -24, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 102, "rujukan": "PKC/CDC/HFMD/31/2026", "me": "ME43", "penyakit": "HFMD", "lokasi": "VR2-10-07, V RESIDENCE 2, LINGARAN SV3, SUNWAY VELOCITY", "onset": "26/10/2026", "tamat": "11/06/2026", "due30": "05/12/2026", "baki": -17, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 NUR AIZATUL ANISHA BT AMERI"}, {"bil": 103, "rujukan": "PKC/CDC/DIPHTERIA/01/2026", "me": "ME43", "penyakit": "DIPHTERIA", "lokasi": "41B, JALAN PAUH PIPIT, KAMPUNG MALAYSIA RAYA, SG BESI 57100 KUALA LUMPUR", "onset": "02/10/2026", "tamat": "10/11/2026", "due30": "09/11/2026", "baki": -43, "aktif": false, "status_raw": "TAMAT", "bil_kes": 1, "pegawai": "PPKP U5 AZIZAH BINTI BERTIAK"}, {"bil": 104, "rujukan": "PKC/SURVELAN/INFLUENZA/23/2026", "me": "ME44", "penyakit": "INFLUENZA A", "lokasi": "SEKOLAH MENENGAH SAINS SELANGOR", "onset": "03/11/2026", "tamat": "11/12/2026", "due30": "11/12/2026", "baki": -11, "aktif": false, "status_raw": "TAMAT", "bil_kes": 12, "pegawai": "PPKP U5 MOHD FAZLEE BIN ABU BAKAR"}, {"bil": 105, "rujukan": "PKC/SURVELAN/INFLUENZA/24/2026", "me": "ME44", "penyakit": "INFLUENZA A", "lokasi": "SEKOLAH MENENGAH TEKNIK KUALA LUMPUR", "onset": "03/11/2026", "tamat": "11/12/2026", "due30": "11/12/2026", "baki": -11, "aktif": false, "status_raw": "TAMAT", "bil_kes": 22, "pegawai": "PPKP U5 NOORAMIRA SUHANA BINTI NULHAKIM"}, {"bil": 106, "rujukan": "PKC/CDC/MPOX/01/2026", "me": "ME46", "penyakit": "MPOX", "lokasi": "D-45-7 RESIDENSI SATERIA (SASAR) @ SUNGAI BESI 2, JALAN TASIK SELATAN 21, BANDAR TASIK SELATAN 57000, KUALA LUMPUR", "onset": "02/11/2026", "tamat": "13/12/2026", "due30": "11/01/2027", "baki": 20, "aktif": false, "status_raw": "TAMAT", "bil_kes": 3, "pegawai": "PPKP U5 AMINUR RASHID"}, {"bil": 107, "rujukan": "PKC/CDC/HFMD/32/2026", "me": "ME47", "penyakit": "HFMD", "lokasi": "105, JALAN IKHLAS,  BANDAR TUN RAZAK, 56000 CHERAS, KUALA LUMPUR", "onset": "23/11/2026", "tamat": "12/02/2026", "due30": "31/12/2026", "baki": 9, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP U5 ARMAN SALLIHIN BIN NAZUAN"}, {"bil": 108, "rujukan": "PKC/CDC/HFMD/33/2026", "me": "ME48", "penyakit": "HFMD", "lokasi": "NO.15 KUARTERS PUSPEN SUNGAI BESI BATU 7 JALAN SUNGAI BESI, 57100 KUALA LUMPUR", "onset": "30/11/2026", "tamat": "12/09/2026", "due30": "07/01/2027", "baki": 16, "aktif": false, "status_raw": "TAMAT", "bil_kes": 2, "pegawai": "PPKP  U6 TBK  KHADIJIAH BINTI ISMAIL"}, {"bil": 109, "rujukan": "PKC/CDC/HFMD/34/2026", "me": "ME49", "penyakit": "HFMD", "lokasi": "TASKA NUR BONDA, G-02, RESINDENSI RAZAKMAS, JALAN BAKTI,56000, BDR TUN RAZAK KUALA LUMPUR. TASKA NUR BONDA, G-02, RESINDENSI RAZAKMAS, JALAN BAKTI,56000, BDR TUN RAZAK KUALA LUMPUR.", "onset": "07/12/2026", "tamat": "21/12/2026", "due30": "19/01/2027", "baki": 28, "aktif": false, "status_raw": "TAMAT", "bil_kes": 7, "pegawai": "PPKP U5 NAIF NAJMIE BIN RIDZUAN"}, {"bil": 110, "rujukan": "PKC/SURVELAN/INFLUENZA/25/2026", "me": "ME49", "penyakit": "INFLUENZA A", "lokasi": "LITTLE DREAMERS CHILDCARE CENTRE, NO 6-1, JALAN TASIK UTAMA 9, MEDAN NIAGA SG BESI,BLOCK A, GROUND FLOOR, TRINITY AQUATA RESIDENCE, NO.2, JALAN 1/141 NO.2, JALAN 1/141, OFF, SUNGAI BESI EXPY, 57100 WILAYAH PERSEKUTUAN, FEDERAL TERRITORY OF KUALA LUMPUR", "onset": "07/12/2026", "tamat": "16/12/2026", "due30": "14/01/2027", "baki": 23, "aktif": false, "status_raw": "TAMAT", "bil_kes": 12, "pegawai": "PPKP U5 TEOH BOON HOW"}, {"bil": 111, "rujukan": "PKC/SURVELAN/AGE(NOROVIRUS)/04/2026", "me": "ME49", "penyakit": "AGE", "lokasi": "TASKA HCTM, PERMATA 1, JALAN YAACOB LATIF KUALA LUMPUR, BANDAR TUN RAZAK, 56000 CHERAS, WILAYAH PERSEKUTUAN KUALA LUMPUR", "onset": "11/12/2026", "tamat": "14/12/2026", "due30": "12/01/2027", "baki": 21, "aktif": false, "status_raw": "TAMAT", "bil_kes": 6, "pegawai": "PPKP U5 ALVIN ASHEL ANAK SEMAYA"}, {"bil": 112, "rujukan": "PKC/CDC/HFMD/35/2026", "me": "ME50", "penyakit": "HFMD", "lokasi": "TASKA ANAK PINTAR CAWANGAN HOSPITAL PAKAR KANAK-KANAK (HPKK) UKM, TUNKU AMPUAN BESAR TUANKU AISHAH ROHANI JALAN YAACOB LATIF, BANDAR TUN RAZAK, CHERAS, 56000 KUALA LUMPUR, WILAYAH PERSEKUTUAN", "onset": "14/12/2026", "tamat": "23/12/2026", "due30": "21/01/2027", "baki": 30, "aktif": true, "status_raw": "WABAK AKTIF", "bil_kes": 6, "pegawai": "PPKP U5 NIK MAIZATUL ALIAA BINTI MOHD ZIN"}];
+
+// Populate Sub-Unit filter
+const suSel = document.getElementById('suSelect');
+PIPELINE.forEach(g => {
+  const o = document.createElement('option');
+  o.value = g.subunit;
+  o.textContent = `${g.subunit} (${g.total.toLocaleString()} Notifikasi)`;
+  suSel.appendChild(o);
+});
+
+function showSection(name, btn) {
+  document.getElementById('sec-pipeline').style.display = name === 'pipeline' ? 'block' : 'none';
+  document.getElementById('sec-wabak').style.display = name === 'wabak' ? 'block' : 'none';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function renderPipeline() {
+  const suFilter = suSel.value;
+  let html = '';
+  PIPELINE.forEach(g => {
+    if (suFilter !== 'ALL' && g.subunit !== suFilter) return;
+    html += `<tr class="su-row"><td colspan="8" class="left">&bull; SUB-UNIT: ${g.subunit} (${g.total.toLocaleString()} Notifikasi)</td></tr>`;
+    g.rows.forEach(r => {
+      const prio = r.priority ? '<span class="pill-prio">KEUTAMAAN</span>' : '';
+      const o72Cell = r.over72 > 0 ? `<span class="dot-red">${r.over72.toLocaleString()}</span>` : '0';
+      html += `
+        <tr class="data-row">
+          <td class="left"><strong>${r.diag}</strong>${prio}</td>
+          <td class="num"><strong>${r.jumlah.toLocaleString()}</strong></td>
+          <td class="num">${r.bat}</td>
+          <td class="num">${r.dn.toLocaleString()}</td>
+          <td class="num">${r.dk.toLocaleString()}</td>
+          <td class="num">${r.abai.toLocaleString()}</td>
+          <td class="num">${r.pindah}</td>
+          <td class="num">${o72Cell}</td>
+        </tr>
+      `;
+    });
+  });
+  document.getElementById('pipelineBody').innerHTML = html;
+}
+
+function renderWabak() {
+  const st = document.getElementById('wabakStatus').value;
+  const q = document.getElementById('wabakSearch').value.toLowerCase();
+  const hide = document.getElementById('privacyToggle').checked;
+
+  const rows = WABAK.filter(w => {
+    const okSt = st === 'ALL' || (st === 'AKTIF' ? w.aktif : !w.aktif);
+    const okQ = !q || (w.penyakit + ' ' + w.lokasi + ' ' + w.rujukan + ' ' + w.pegawai).toLowerCase().includes(q);
+    return okSt && okQ;
+  });
+
+  document.getElementById('wabakCount').textContent = `${rows.length} rekod dipaparkan`;
+  document.getElementById('wabakBody').innerHTML = rows.map(w => {
+    const lokasi = hide ? '<em>[Dilindungi — Mod Privasi Aktif]</em>' : w.lokasi;
+    const pegawai = hide ? '<em>[Dilindungi]</em>' : w.pegawai;
+    const bakiTxt = w.baki !== null ? (w.baki >= 0 ? ` (Baki ${w.baki}h)` : ` (Lewat ${Math.abs(w.baki)}h)`) : '';
+    const stBadge = w.aktif
+      ? `<span class="badge-aktif">&bull; WABAK AKTIF${bakiTxt}</span>`
+      : `<span class="badge-tamat">TAMAT</span>`;
+    return `
+      <tr class="data-row">
+        <td class="num">${w.bil}</td>
+        <td class="num"><strong>${w.me}</strong></td>
+        <td class="num"><strong>${w.penyakit}</strong></td>
+        <td class="left">${lokasi}</td>
+        <td class="num">${w.onset}</td>
+        <td class="num">${w.tamat}</td>
+        <td class="num">${w.due30}</td>
+        <td class="num">${stBadge}</td>
+        <td class="num"><strong>${w.bil_kes}</strong></td>
+        <td class="left">${pegawai}</td>
+      </tr>
+    `;
+  }).join('') || '<tr><td colspan="10" style="text-align:center;padding:20px;">Tiada rekod wabak dijumpai.</td></tr>';
+}
+
+renderPipeline();
+renderWabak();
+</script>
+</body>
+</html>
